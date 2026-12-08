@@ -322,7 +322,9 @@ void proxyToClash(std::vector<Proxy> &nodes, YAML::Node &yamlnode, const ProxyGr
                 singleproxy["skip-cert-verify"] = scv.get();
             if(!x.ServerName.empty())
                 singleproxy["servername"] = x.ServerName;
-            switch(hash_(x.TransferProtocol))
+            // VMess share links can specify HTTP camouflage as net=tcp and type=http.
+            switch(x.TransferProtocol == "tcp" && x.FakeType == "http"
+                       ? "http"_hash : hash_(x.TransferProtocol))
             {
             case "tcp"_hash:
                 break;
@@ -346,7 +348,7 @@ void proxyToClash(std::vector<Proxy> &nodes, YAML::Node &yamlnode, const ProxyGr
                 }
                 break;
             case "http"_hash:
-                singleproxy["network"] = x.TransferProtocol;
+                singleproxy["network"] = "http";
                 singleproxy["http-opts"]["method"] = "GET";
                 singleproxy["http-opts"]["path"].push_back(x.Path);
                 if(!x.Host.empty())
